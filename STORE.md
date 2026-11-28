@@ -58,6 +58,8 @@ name; `npm run store-kit` now refuses copy with long comma-separated runs.
 >   on in Settings and dock it on either side.
 > • A reading-progress bar, a copy button on every code block and optional
 >   line numbers.
+> • Zoom in and out from the toolbar. Images, tables and diagrams grow along
+>   with the text, and the level is remembered.
 > • A source view that shows the original Markdown with syntax colouring.
 > • Read a document in another language with the translator built into
 >   Chrome. It runs on your computer, and code and formulas stay as written.
