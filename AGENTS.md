@@ -7,11 +7,14 @@ to reconstruct from the code alone.
 
 ## Status
 
-Version 1.0.4, **built and verified but not yet submitted** to the Chrome Web
-Store. Versions since 1.0.2 are under Sungju Kwon's own name. The
-repository is <https://github.com/sungju/MarkdownLens>.
+1.0.4 is the version live on the Chrome Web Store. Version 1.0.5 (toolbar
+zoom, on-device translation, tables that paste as a full grid) is **built and
+verified but not yet submitted**. The store refuses an upload whose version is
+not higher than the published one, so every change that ships needs a bump.
+Versions since 1.0.2 are under Sungju Kwon's own name. The repository is
+<https://github.com/sungju/MarkdownLens>.
 
-The upload package is `releases/markdown-lens-1.0.4.zip`, rebuilt with
+The upload package is `releases/markdown-lens-1.0.5.zip`, rebuilt with
 `npm run release`. `releases/` and `test/screenshots/` are both gitignored, so
 after a fresh clone neither exists until you run `npm run release` and
 `npm test` respectively.
