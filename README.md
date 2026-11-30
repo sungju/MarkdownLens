@@ -1,6 +1,6 @@
 # Markdown Lens
 
-A fast, themeable Markdown viewer for Chrome. Open any `.md` file — local or on
+A fast, themeable Markdown viewer for Chrome and Firefox. Open any `.md` file — local or on
 the web — and it is rendered with real typography, an optional live outline, syntax
 highlighting, math and diagrams.
 
@@ -44,7 +44,8 @@ tracking, and nothing sent anywhere.
 - Translate the document from a list box in the toolbar, using Chrome's
   built-in on-device translator (Chrome 138 or later). The text never leaves
   your computer; code, math and diagrams stay as written. Chrome downloads a
-  language pack the first time a language is used.
+  language pack the first time a language is used. Chrome only: Firefox has no
+  such translator, so the list box does not appear there.
 - Zoom in, zoom out and reset from the toolbar. Zoom scales images, tables and
   diagrams along with the text, and the level is remembered.
 - Adjustable body and code font, text size, line height, content width and
@@ -65,75 +66,79 @@ tracking, and nothing sent anywhere.
 
 ## Install
 
-From the Chrome Web Store, or from the source as described here.
+Markdown Lens runs in **Chrome 128 or later** and **Firefox 140 or later**,
+built from the same source.
 
-### Local installation
+- [Chrome](#chrome): from the Chrome Web Store, or built from source as below.
+- [Firefox](#firefox): built from source as below. Firefox's own Add-ons site
+  will carry it once Mozilla has reviewed it.
 
-You need [Node.js](https://nodejs.org) 20 or later, npm, and Chrome 128 or later.
+Both browsers start from the same build. You need
+[Node.js](https://nodejs.org) 20 or later and npm:
 
-1. Get the source and build it:
+```bash
+git clone https://github.com/sungju/MarkdownLens.git
+cd MarkdownLens
+npm ci
+```
+
+Without Git, choose **Code → Download ZIP** on
+[GitHub](https://github.com/sungju/MarkdownLens), unzip it, and run `npm ci` in
+the unzipped folder. The browser runs the extension from the built folder, so
+keep it where it is.
+
+### Chrome
+
+1. Build the Chrome version:
 
    ```bash
-   git clone https://github.com/sungju/MarkdownLens.git
-   cd MarkdownLens
-   npm ci
    npm run build
    ```
 
-   Without Git, choose **Code → Download ZIP** on
-   [GitHub](https://github.com/sungju/MarkdownLens), unzip it, and run the two
-   `npm` commands in the unzipped folder.
-
 2. Open `chrome://extensions` and turn on **Developer mode** in the top right.
-3. Click **Load unpacked** and select the `dist/` folder the build
-   created.
+3. Click **Load unpacked** and select the `dist/` folder the build created.
 4. To render local files, open the extension's **Details** page and turn on
    **Allow access to file URLs**. Chrome keeps that switch off for every
    extension until you ask for it. If you would rather not grant it, the bundled
    viewer (`viewer.html`) reads files you drag into it.
 5. Open any `.md` file, or reload one that is already open.
 
-Chrome runs the extension from that folder, so keep it where it is. If the Web
-Store version is installed too, turn one of the two off; they are separate
-extensions and do not share settings.
+If the Web Store version is installed too, turn one of the two off; they are
+separate extensions and do not share settings.
 
-### Updating a local installation
-
-In the folder you cloned:
-
-```bash
-git pull
-npm ci
-npm run build
-```
-
-From a ZIP, replace the source files with the new ones instead of `git pull`.
-Then press the reload button on the extension's card at `chrome://extensions`,
-and reload any Markdown pages that are open. Your settings are kept.
+**To update:** run `git pull` (or replace the files from a new ZIP), then
+`npm ci` and `npm run build`. Press the reload button on the extension's card at
+`chrome://extensions`, and reload any Markdown pages that are open. Your settings
+are kept.
 
 ### Firefox
 
-The same build also makes a Firefox package (Firefox 140 or later):
+1. Build the Firefox version:
 
-```bash
-npm ci
-npm run release:firefox
-```
+   ```bash
+   npm run release:firefox
+   ```
 
-This writes `releases/markdown-lens-firefox-<version>.zip` and an unpacked copy
-in `dist-firefox/`. The code is the Chrome bundle; only the manifest is rewritten
-(`scripts/firefox.mjs`).
+   This writes `dist-firefox/` and `releases/markdown-lens-firefox-<version>.zip`.
+   The code is the Chrome bundle; only the manifest is rewritten
+   (`scripts/firefox.mjs`).
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on…** and choose `dist-firefox/manifest.json`.
+4. To render local files, open `about:addons` → **Markdown Lens** →
+   **Permissions** and allow access to local files. Firefox decides for itself
+   whether to show a local `.md` file or offer to download it; the bundled viewer
+   reads files you drag into it either way.
+5. Open any `.md` file, or reload one that is already open.
 
-- **Try it (until Firefox restarts):** open `about:debugging#/runtime/this-firefox`,
-  click **Load Temporary Add-on…** and choose `dist-firefox/manifest.json` or the ZIP.
-- **Keep it installed:** release Firefox only installs signed add-ons. Upload the
-  ZIP to [addons.mozilla.org](https://addons.mozilla.org/developers/) to have it
-  signed, listed or unlisted, then open the signed `.xpi` in Firefox. `AMO.md`
-  has the listing text, the reviewer notes and the source archive AMO asks for;
-  a clean checkout rebuilds `dist-firefox/` byte for byte.
-- **Local files:** in `about:addons` → Markdown Lens → **Permissions**, allow
-  access to local files. Firefox decides for itself whether to show a local `.md`
-  file or offer to download it.
+A temporary add-on is removed when Firefox quits, so repeat steps 2–3 after each
+restart. Release Firefox keeps only add-ons signed by Mozilla: for a permanent
+install, use the signed version from [addons.mozilla.org](https://addons.mozilla.org)
+once it is listed there, or a signed `.xpi`. `AMO.md` has the listing text, the
+reviewer notes and the source archive AMO asks for; a clean checkout rebuilds
+`dist-firefox/` byte for byte.
+
+**To update:** run `git pull`, `npm ci` and `npm run release:firefox`, then press
+**Reload** on the extension's card in `about:debugging`.
 
 What Firefox lacks, and the extension leaves out there:
 
