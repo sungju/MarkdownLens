@@ -72,6 +72,7 @@ Markdown Lens runs in Chrome and Firefox, built from the same source.
 |---|---|---|
 | Version | 128 or later (translation needs 138) | 140 or later |
 | From a store | the Chrome Web Store (search for "Markdown Lens") | addons.mozilla.org, once Mozilla has reviewed it |
+| Signed download | none needed | a signed `.xpi` from [GitHub Releases](https://github.com/sungju/MarkdownLens/releases/latest) (see [Install the signed download](#install-the-signed-download-in-firefox)) |
 | From source | `npm run build`, then load `dist/` | `npm run release:firefox`, then load `dist-firefox/` |
 | A source install survives a browser restart | yes | no, unless the package is signed (see [Keeping it installed](#keeping-it-installed-in-firefox)) |
 | Guide | [Install in Chrome](#install-in-chrome) | [Install in Firefox](#install-in-firefox) |
@@ -117,6 +118,20 @@ is: the browser loads the extension from the build inside it.
    viewer (the welcome tab's **Open a sample document**) and drag files onto it.
 6. Open the puzzle-piece (Extensions) menu and pin **Markdown Lens**, for quick access to the popup.
 
+### Install the signed download in Firefox
+
+Mozilla has signed this file, so release Firefox keeps it installed across restarts. Nothing needs to be built.
+
+1. Open [the latest release](https://github.com/sungju/MarkdownLens/releases/latest) and download
+   `markdown-lens-firefox-<version>.xpi` under **Assets**. Firefox saves it to your Downloads folder instead of
+   installing it, because GitHub serves it as a plain download.
+2. Open `about:addons`, click the gear menu, choose **Install Add-on From File…** and pick the `.xpi`. (Dragging
+   the file onto a Firefox window does the same.)
+3. Click **Add** when Firefox asks, then follow [step 4](#4-allow-local-files) and [step 5](#5-pin-it) below.
+
+If you loaded Markdown Lens as a temporary add-on before, remove that one in `about:debugging` first: both have
+the same ID. A newer signed download installs over the old one the same way, and your settings are kept.
+
 ### Install in Firefox
 
 Firefox loads a **Firefox package**: the same bundle as Chrome, with only `manifest.json` rewritten
@@ -161,8 +176,8 @@ Release Firefox installs an add-on permanently only if Mozilla has signed it:
 
 - **From addons.mozilla.org**, once the listing is live: install it there and it updates itself. `AMO.md` has the
   listing material and the source archive AMO asks for; a clean checkout rebuilds `dist-firefox/` byte for byte.
-- **A signed `.xpi`:** install it from `about:addons` → gear menu → **Install Add-on From File…**, then click
-  **Add**.
+- **A signed `.xpi`:** download it from [GitHub Releases](https://github.com/sungju/MarkdownLens/releases/latest)
+  and install it as in [Install the signed download](#install-the-signed-download-in-firefox).
 - **Firefox Developer Edition or Nightly** (and, by Mozilla's older notes, ESR) can install an unsigned
   package: in `about:config` set `xpinstall.signatures.required` to `false`, then use **Install Add-on From
   File…** with the ZIP. This turns off signature checks for every add-on in that browser, and company policy may

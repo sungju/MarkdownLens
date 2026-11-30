@@ -124,4 +124,4 @@ To test: open https://raw.githubusercontent.com/sungju/MarkdownLens/main/README.
 | Icon | `icons/icon-128.png` (or let AMO use the manifest icon) |
 | Screenshots | From `test/screenshots-firefox/`, in this order: `content-script.png`, `content-script-dark-code.png`, `content-script-math.png`, `options.png`, `code-theme-picker.png` (all 1280×800, translate list box removed) |
 | Homepage | https://github.com/sungju/MarkdownLens |
-| Tags | markdown, viewer, reader, documentation |
+| Tags | AMO offers only a fixed checklist (ad blocker, dark mode, privacy, …) with nothing for Markdown; "dark mode" is the only near fit |
