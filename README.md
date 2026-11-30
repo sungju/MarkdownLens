@@ -66,15 +66,26 @@ tracking, and nothing sent anywhere.
 
 ## Install
 
-Markdown Lens runs in **Chrome 128 or later** and **Firefox 140 or later**,
-built from the same source.
+Markdown Lens runs in Chrome and Firefox, built from the same source.
 
-- [Chrome](#chrome): from the Chrome Web Store, or built from source as below.
-- [Firefox](#firefox): built from source as below. Firefox's own Add-ons site
-  will carry it once Mozilla has reviewed it.
+| | Chrome | Firefox |
+|---|---|---|
+| Version | 128 or later (translation needs 138) | 140 or later |
+| From a store | the Chrome Web Store (search for "Markdown Lens") | addons.mozilla.org, once Mozilla has reviewed it |
+| From source | `npm run build`, then load `dist/` | `npm run release:firefox`, then load `dist-firefox/` |
+| A source install survives a browser restart | yes | no, unless the package is signed (see [Keeping it installed](#keeping-it-installed-in-firefox)) |
+| Guide | [Install in Chrome](#install-in-chrome) | [Install in Firefox](#install-in-firefox) |
 
-Both browsers start from the same build. You need
-[Node.js](https://nodejs.org) 20 or later and npm:
+A store install updates itself and needs none of the steps below. The steps are for installing from source.
+If a store copy is installed too, turn one of the two off: they are separate extensions with separate settings,
+and both would render the same pages. Then see [Check that it works](#check-that-it-works) and
+[Updating](#updating). [What Firefox leaves out](#what-firefox-leaves-out) lists the three features Firefox
+lacks.
+
+### Get the source and its dependencies
+
+You need [Node.js](https://nodejs.org) 20 or later and npm (check with `node --version`). The Firefox build
+also uses the `zip` command, which macOS and Linux include.
 
 ```bash
 git clone https://github.com/sungju/MarkdownLens.git
@@ -82,12 +93,12 @@ cd MarkdownLens
 npm ci
 ```
 
-Without Git, choose **Code → Download ZIP** on
-[GitHub](https://github.com/sungju/MarkdownLens), unzip it, and run `npm ci` in
-the unzipped folder. The browser runs the extension from the built folder, so
-keep it where it is.
+Without Git, choose **Code → Download ZIP** on [GitHub](https://github.com/sungju/MarkdownLens), unzip it, and
+run `npm ci` in the unzipped folder. `npm ci` installs the libraries the build bundles (markdown-it, highlight.js,
+KaTeX, Mermaid and others) into `node_modules/`; nothing is installed outside the folder. Keep the folder where it
+is: the browser loads the extension from the build inside it.
 
-### Chrome
+### Install in Chrome
 
 1. Build the Chrome version:
 
@@ -95,60 +106,98 @@ keep it where it is.
    npm run build
    ```
 
-2. Open `chrome://extensions` and turn on **Developer mode** in the top right.
-3. Click **Load unpacked** and select the `dist/` folder the build created.
-4. To render local files, open the extension's **Details** page and turn on
-   **Allow access to file URLs**. Chrome keeps that switch off for every
-   extension until you ask for it. If you would rather not grant it, the bundled
-   viewer (`viewer.html`) reads files you drag into it.
-5. Open any `.md` file, or reload one that is already open.
+   It ends with `output: dist/`.
+2. Enter `chrome://extensions` in the address bar and turn on **Developer mode** in the top right. The **Load
+   unpacked** button appears only after this.
+3. Click **Load unpacked** and choose the `dist/` folder inside the source folder, not the source folder itself.
+   Choosing the wrong one gives a "Manifest file is missing" error.
+4. The **Markdown Lens** card appears, and a welcome tab opens. Make sure the card's switch is on.
+5. To render files from your own disk, click **Details** on the card and turn on **Allow access to file URLs**.
+   Chrome keeps that off for every extension until you ask for it. If you would rather not, open the bundled
+   viewer (the welcome tab's **Open a sample document**) and drag files onto it.
+6. Open the puzzle-piece (Extensions) menu and pin **Markdown Lens**, for quick access to the popup.
 
-If the Web Store version is installed too, turn one of the two off; they are
-separate extensions and do not share settings.
+### Install in Firefox
 
-**To update:** run `git pull` (or replace the files from a new ZIP), then
-`npm ci` and `npm run build`. Press the reload button on the extension's card at
-`chrome://extensions`, and reload any Markdown pages that are open. Your settings
-are kept.
+Firefox loads a **Firefox package**: the same bundle as Chrome, with only `manifest.json` rewritten
+(`scripts/firefox.mjs`).
 
-### Firefox
+#### 1. Build the Firefox package
 
-1. Build the Firefox version:
+```bash
+npm run release:firefox
+```
 
-   ```bash
-   npm run release:firefox
-   ```
+It ends with `releases/markdown-lens-firefox-<version>.zip (unpacked copy in dist-firefox/)`. You can load
+either the ZIP or `dist-firefox/manifest.json`.
 
-   This writes `dist-firefox/` and `releases/markdown-lens-firefox-<version>.zip`.
-   The code is the Chrome bundle; only the manifest is rewritten
-   (`scripts/firefox.mjs`).
-2. Open `about:debugging#/runtime/this-firefox`.
-3. Click **Load Temporary Add-on…** and choose `dist-firefox/manifest.json`.
-4. To render local files, open `about:addons` → **Markdown Lens** →
-   **Permissions** and allow access to local files. Firefox decides for itself
-   whether to show a local `.md` file or offer to download it; the bundled viewer
-   reads files you drag into it either way.
-5. Open any `.md` file, or reload one that is already open.
+#### 2. Open the debugging page
+Type `about:debugging#/runtime/this-firefox` in the address bar and press Return. (Or open `about:debugging` and
+click **This Firefox** on the left.)
 
-A temporary add-on is removed when Firefox quits, so repeat steps 2–3 after each
-restart. Release Firefox keeps only add-ons signed by Mozilla: for a permanent
-install, use the signed version from [addons.mozilla.org](https://addons.mozilla.org)
-once it is listed there, or a signed `.xpi`. `AMO.md` has the listing text, the
-reviewer notes and the source archive AMO asks for; a clean checkout rebuilds
-`dist-firefox/` byte for byte.
+#### 3. Load the package
+1. Under **Temporary Extensions**, click **Load Temporary Add-on…**.
+2. Choose the ZIP, or `manifest.json` inside `dist-firefox/`. Do not choose `dist/manifest.json` (Chrome's) or
+   `src/manifest.json`: their background script is set up the Chrome way, which Firefox does not run.
+3. A **Markdown Lens** entry appears under Temporary Extensions, with **Reload** and **Remove** buttons. Its
+   Extension ID is `markdown-lens@sungju.github.io`. A welcome tab opens.
 
-**To update:** run `git pull`, `npm ci` and `npm run release:firefox`, then press
-**Reload** on the extension's card in `about:debugging`.
+#### 4. Allow local files
+To render files from your own disk, open `about:addons`, click **Markdown Lens**, then the **Permissions** tab,
+and allow access to local files. Firefox decides for itself whether to show a local `.md` file or offer to
+download it; if it offers a download, drag the file onto the bundled viewer instead (the welcome tab's **Open a
+sample document**).
 
-What Firefox lacks, and the extension leaves out there:
+#### 5. Pin it
+Click the puzzle-piece (Extensions) button on the toolbar, then the gear next to **Markdown Lens** → **Pin to
+Toolbar**.
 
-- **Translation.** It uses Chrome's on-device Translator API, which Firefox
-  does not have, so the list box does not appear.
-- **The `text/markdown` fix.** Firefox's declarativeNetRequest cannot match on
-  response headers, so documents a server sends as `text/markdown` are not
-  rewritten. Scanning every page still works once access is granted.
-- **Scroll memory** on `file://` and web documents. Firefox does not open
-  session storage to content scripts, so the position is not kept across reloads.
+#### A temporary add-on goes away when Firefox quits
+Firefox removes a temporary add-on when it quits, and with it, most likely, your settings. After each restart,
+repeat steps 2 and 3 and set your themes again.
+
+#### Keeping it installed in Firefox
+Release Firefox installs an add-on permanently only if Mozilla has signed it:
+
+- **From addons.mozilla.org**, once the listing is live: install it there and it updates itself. `AMO.md` has the
+  listing material and the source archive AMO asks for; a clean checkout rebuilds `dist-firefox/` byte for byte.
+- **A signed `.xpi`:** install it from `about:addons` → gear menu → **Install Add-on From File…**, then click
+  **Add**.
+- **Firefox Developer Edition or Nightly** (and, by Mozilla's older notes, ESR) can install an unsigned
+  package: in `about:config` set `xpinstall.signatures.required` to `false`, then use **Install Add-on From
+  File…** with the ZIP. This turns off signature checks for every add-on in that browser, and company policy may
+  lock the setting. Decide whether that is acceptable before doing it.
+
+### Check that it works
+
+1. Open https://raw.githubusercontent.com/sungju/MarkdownLens/main/README.md. It should appear as a formatted
+   document with a toolbar at the top, not as plain text.
+2. Press `d` to switch between light and dark, and `o` to show or hide the outline.
+3. For local files, open any `.md` file from your disk, or reload one that is already open.
+
+If a web page stays plain text, check that its address ends in `.md` (or another Markdown extension): other pages
+are rendered only after you turn on **Scan every page for Markdown** in Settings. If a local file stays plain text, check the
+file access setting (Chrome step 5, Firefox step 4).
+
+### Updating
+
+- **Store installs** update themselves.
+- **Chrome from source:** run `git pull`, `npm ci` and `npm run build`. Press the reload button (↻) on the card at
+  `chrome://extensions`, and reload any Markdown pages that are open. Your settings are kept.
+- **Firefox from source:** run `git pull`, `npm ci` and `npm run release:firefox`. If Markdown Lens is still
+  loaded, press **Reload** on its entry in `about:debugging`; otherwise load it as in step 3. A signed `.xpi` is
+  updated by installing the new one from file.
+
+From a ZIP, replace the source files with the new ones instead of `git pull`.
+
+### What Firefox leaves out
+
+- **Translation.** It uses Chrome's on-device Translator API, which Firefox does not have, so the list box does
+  not appear.
+- **The `text/markdown` fix.** Firefox's declarativeNetRequest cannot match on response headers, so documents a
+  server sends as `text/markdown` are not rewritten. Scanning every page still works once access is granted.
+- **Scroll memory** on `file://` and web documents. Firefox does not open session storage to content scripts, so
+  the position is not kept across reloads.
 
 ## Permissions
 
