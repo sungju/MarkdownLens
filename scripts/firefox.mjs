@@ -33,6 +33,11 @@ export function firefoxManifest(manifest) {
   const { service_worker: worker, ...rest } = manifest.background;
   result.background = { ...rest, scripts: [worker] };
   delete result.minimum_chrome_version;
+  // AMO shows the manifest description as the listing summary.
+  if (!manifest.description.includes(' in Chrome.')) {
+    throw new Error('the manifest description no longer says "in Chrome."; update the Firefox wording in scripts/firefox.mjs');
+  }
+  result.description = manifest.description.replace(' in Chrome.', ' in Firefox.');
   // The content-type fix matches on response headers, which Firefox's
   // declarativeNetRequest cannot do, and Firefox will not offer this
   // permission as optional. The options page leaves it out of its request.
