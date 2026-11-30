@@ -128,7 +128,9 @@ in `dist-firefox/`. The code is the Chrome bundle; only the manifest is rewritte
   click **Load Temporary Add-on…** and choose `dist-firefox/manifest.json` or the ZIP.
 - **Keep it installed:** release Firefox only installs signed add-ons. Upload the
   ZIP to [addons.mozilla.org](https://addons.mozilla.org/developers/) to have it
-  signed, listed or unlisted, then open the signed `.xpi` in Firefox.
+  signed, listed or unlisted, then open the signed `.xpi` in Firefox. `AMO.md`
+  has the listing text, the reviewer notes and the source archive AMO asks for;
+  a clean checkout rebuilds `dist-firefox/` byte for byte.
 - **Local files:** in `about:addons` → Markdown Lens → **Permissions**, allow
   access to local files. Firefox decides for itself whether to show a local `.md`
   file or offer to download it.

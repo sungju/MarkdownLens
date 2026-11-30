@@ -4,6 +4,7 @@ dist-firefox/
 releases/
 src/generated/
 test/screenshots/
+test/screenshots-firefox/
 .smoke-profile/
 .omc/
 .DS_Store

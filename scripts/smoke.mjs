@@ -8,6 +8,7 @@
  *
  *   node scripts/smoke.mjs              # all pages
  *   node scripts/smoke.mjs --keep       # leave the screenshots, print paths
+ *   node scripts/smoke.mjs --firefox-shots  # screenshots for the Firefox listing
  */
 
 import { spawn } from 'node:child_process';
@@ -22,7 +23,11 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 const FIXTURES = path.join(ROOT, 'test');
-const SHOTS = path.join(FIXTURES, 'screenshots');
+// Firefox has no Translator API, so its listing must not show the translate
+// list box. The DOM is shared with the content script's world, so removing the
+// box just before each capture shows the toolbar Firefox users actually get.
+const FIREFOX_SHOTS = process.argv.includes('--firefox-shots');
+const SHOTS = path.join(FIXTURES, FIREFOX_SHOTS ? 'screenshots-firefox' : 'screenshots');
 const PROFILE = path.join(ROOT, '.smoke-profile');
 
 const CHROME = process.env.CHROME_PATH
@@ -1343,6 +1348,10 @@ async function visit(client, page, urls) {
         expression: `document.querySelector(${JSON.stringify(anchor)})?.scrollIntoView({ block: 'start', behavior: 'instant' })`,
       }, sessionId);
       await sleep(500);
+    }
+    if (FIREFOX_SHOTS) {
+      await client.send('Runtime.evaluate', { expression: `document.querySelector('.mdl-translate')?.remove()` }, sessionId);
+      await sleep(200);
     }
     const shot = await client.send('Page.captureScreenshot', { format: 'png' }, sessionId);
     await writeFile(path.join(SHOTS, `${page.name}${suffix}.png`), Buffer.from(shot.data, 'base64'));
