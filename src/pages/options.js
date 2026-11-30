@@ -8,6 +8,7 @@ import { applyAppearance, installBaseStyles, installMathStyles, onSchemeChange }
 import { renderMarkdown } from '../app/render.js';
 import { enhance } from '../app/enhance.js';
 import { SAMPLES } from './samples.js';
+import { FIREFOX_FILE_HINT, fileAccessAllowed, isFirefox } from '../common/platform.js';
 
 const preview = document.getElementById('preview');
 let sampleIndex = 0;
@@ -154,14 +155,24 @@ function wireButtons() {
     location.reload();
   });
 
-  document.getElementById('open-file-access').addEventListener('click', () => {
+  const openFileAccess = document.getElementById('open-file-access');
+  if (isFirefox()) {
+    openFileAccess.remove();
+    document.querySelector('#file-access .hint').textContent = FIREFOX_FILE_HINT;
+    // The text/markdown fix is Chrome-only; see the permission request below.
+    document.getElementById('grant-scan').closest('.permission').querySelector('.hint').textContent =
+      'Renders Markdown served without a recognisable file extension.';
+  }
+  openFileAccess.addEventListener('click', () => {
     chrome.tabs.create({ url: `chrome://extensions/?id=${chrome.runtime.id}` });
   });
 
   document.getElementById('grant-scan').addEventListener('click', async () => {
+    // Firefox has no response-header conditions for the content-type fix,
+    // and refuses the whole request if it names the permission behind it.
     const granted = await chrome.permissions.request({
       origins: ['*://*/*'],
-      permissions: ['declarativeNetRequestWithHostAccess'],
+      ...(isFirefox() ? {} : { permissions: ['declarativeNetRequestWithHostAccess'] }),
     }).catch(() => false);
 
     if (granted) await setSettings({ scanAllPages: true });
@@ -180,7 +191,7 @@ async function refreshPermissionState() {
   button.textContent = granted ? 'Access granted' : 'Grant access';
   toggle.disabled = !granted;
 
-  const fileAccess = await chrome.extension.isAllowedFileSchemeAccess().catch(() => false);
+  const fileAccess = await fileAccessAllowed();
   const fileRow = document.getElementById('file-access');
   fileRow.classList.toggle('is-ok', fileAccess);
   fileRow.querySelector('strong').textContent = fileAccess

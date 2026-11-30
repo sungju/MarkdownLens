@@ -111,6 +111,38 @@ From a ZIP, replace the source files with the new ones instead of `git pull`.
 Then press the reload button on the extension's card at `chrome://extensions`,
 and reload any Markdown pages that are open. Your settings are kept.
 
+### Firefox
+
+The same build also makes a Firefox package (Firefox 140 or later):
+
+```bash
+npm ci
+npm run release:firefox
+```
+
+This writes `releases/markdown-lens-firefox-<version>.zip` and an unpacked copy
+in `dist-firefox/`. The code is the Chrome bundle; only the manifest is rewritten
+(`scripts/firefox.mjs`).
+
+- **Try it (until Firefox restarts):** open `about:debugging#/runtime/this-firefox`,
+  click **Load Temporary Add-on…** and choose `dist-firefox/manifest.json` or the ZIP.
+- **Keep it installed:** release Firefox only installs signed add-ons. Upload the
+  ZIP to [addons.mozilla.org](https://addons.mozilla.org/developers/) to have it
+  signed, listed or unlisted, then open the signed `.xpi` in Firefox.
+- **Local files:** in `about:addons` → Markdown Lens → **Permissions**, allow
+  access to local files. Firefox decides for itself whether to show a local `.md`
+  file or offer to download it.
+
+What Firefox lacks, and the extension leaves out there:
+
+- **Translation.** It uses Chrome's on-device Translator API, which Firefox
+  does not have, so the list box does not appear.
+- **The `text/markdown` fix.** Firefox's declarativeNetRequest cannot match on
+  response headers, so documents a server sends as `text/markdown` are not
+  rewritten. Scanning every page still works once access is granted.
+- **Scroll memory** on `file://` and web documents. Firefox does not open
+  session storage to content scripts, so the position is not kept across reloads.
+
 ## Permissions
 
 | Permission                           | Why                                                             |
@@ -170,6 +202,7 @@ scripts/
   make-icons.mjs     Draws and encodes the PNG icons with no native deps
   smoke.mjs          End-to-end test
   package.mjs        Builds the Web Store zip
+  firefox.mjs        Derives the Firefox package from dist/
 ```
 
 The code-theme catalogue in `src/generated/hljs-themes.js` is written by the
