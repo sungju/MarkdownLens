@@ -1624,6 +1624,48 @@ async function checkOrphanedContext() {
   return checks;
 }
 
+/**
+ * Settings and the welcome page say whether local files will render. The
+ * answer has to follow the browser's own switch, not the host permission
+ * Firefox 153 and later keep granted while that switch is off.
+ */
+async function checkFileAccess() {
+  const { fileAccessAllowed } = await import(new URL('../src/common/platform.js', import.meta.url));
+  const original = globalThis.chrome;
+  const ask = async ({ scheme, version, allowed, host }) => {
+    globalThis.chrome = {
+      runtime: {
+        getURL: () => `${scheme}://abc/`,
+        ...(scheme === 'moz-extension' ? { getBrowserInfo: async () => ({ version }) } : {}),
+      },
+      extension: { isAllowedFileSchemeAccess: async () => allowed },
+      permissions: { contains: async () => host },
+    };
+    return fileAccessAllowed();
+  };
+  const chromium = { scheme: 'chrome-extension', host: true };
+  const firefox = { scheme: 'moz-extension', host: true };
+
+  try {
+    return [
+      ['Chrome: on when the switch is on', await ask({ ...chromium, allowed: true }) === true],
+      ['Chrome: off when the switch is off', await ask({ ...chromium, allowed: false }) === false],
+      ['Firefox 153+: on when the switch is on',
+        await ask({ ...firefox, version: '153.0', allowed: true }) === true],
+      ['Firefox 153+: off when the switch is off, whatever the host permission says',
+        await ask({ ...firefox, version: '153.0', allowed: false }) === false],
+      ['Firefox 153+: reads a point release the same way',
+        await ask({ ...firefox, version: '161.0.1', allowed: false }) === false],
+      ['Firefox 152: follows the host permission when granted',
+        await ask({ ...firefox, version: '152.0.2', allowed: false }) === true],
+      ['Firefox 152: follows the host permission when withheld',
+        await ask({ ...firefox, version: '152.0.2', allowed: false, host: false }) === false],
+    ];
+  } finally {
+    globalThis.chrome = original;
+  }
+}
+
 async function main() {
   if (!existsSync(DIST)) throw new Error('dist/ not found. Run `npm run build` first.');
   if (!existsSync(CHROME)) throw new Error(`Chrome not found at ${CHROME}. Set CHROME_PATH.`);
@@ -1650,6 +1692,13 @@ async function main() {
 
   console.log('orphaned-context');
   for (const [label, ok] of await checkOrphanedContext()) {
+    if (!ok) failures++;
+    console.log(`  ${ok ? '✓' : '✗'} ${label}`);
+  }
+  console.log();
+
+  console.log('file-access');
+  for (const [label, ok] of await checkFileAccess()) {
     if (!ok) failures++;
     console.log(`  ${ok ? '✓' : '✗'} ${label}`);
   }

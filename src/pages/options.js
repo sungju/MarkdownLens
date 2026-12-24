@@ -30,6 +30,10 @@ async function init() {
 
   wireButtons();
   await refreshPermissionState();
+  // The switches live on a browser page, so pick up a change on the way back.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshPermissionState();
+  });
 
   const settings = readSettings();
   paint(settings);

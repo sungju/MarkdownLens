@@ -13,17 +13,32 @@ export function isFirefox() {
   }
 }
 
+/** The first Firefox with its own "Access local files on your computer" switch. */
+const FIREFOX_FILE_SWITCH_SINCE = 153;
+
+/** Firefox's major version. Unknown counts as current, which claims no access. */
+async function firefoxVersion() {
+  try {
+    return parseInt((await chrome.runtime.getBrowserInfo()).version, 10) || Infinity;
+  } catch {
+    return Infinity;
+  }
+}
+
 /**
  * Whether local `file://` documents will render.
  *
- * Chrome answers through `isAllowedFileSchemeAccess`, which mirrors the switch
- * on the extension's details page. Firefox up to 152 always answers false
- * there, because local files come under the host permission that the
- * `file:///*` content-script match already asks for, so that is checked too.
+ * `isAllowedFileSchemeAccess` mirrors the browser's own switch in Chrome and,
+ * from 153, in Firefox. Before that Firefox had no such switch and always
+ * answered false, because local files came under the host permission that the
+ * `file:///*` content-script match asks for, so older versions are asked about
+ * that instead. Newer ones must not be: the host permission stays granted
+ * while the switch is off, and would report access that is not there.
  */
 export async function fileAccessAllowed() {
   const allowed = await chrome.extension.isAllowedFileSchemeAccess().catch(() => false);
   if (allowed || !isFirefox()) return allowed;
+  if (await firefoxVersion() >= FIREFOX_FILE_SWITCH_SINCE) return false;
   return chrome.permissions.contains({ origins: ['file:///*'] }).catch(() => false);
 }
 
@@ -32,4 +47,4 @@ export async function fileAccessAllowed() {
  * would take the reader to the details page is replaced by directions.
  */
 export const FIREFOX_FILE_HINT =
-  'In Firefox, open about:addons, choose Markdown Lens, and allow its access on the Permissions tab.';
+  'In Firefox, open about:addons, choose Markdown Lens, and turn on access to local files under Permissions.';

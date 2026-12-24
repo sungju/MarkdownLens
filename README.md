@@ -158,10 +158,10 @@ click **This Firefox** on the left.)
    Extension ID is `markdown-lens@sungju.github.io`. A welcome tab opens.
 
 #### 4. Allow local files
-To render files from your own disk, open `about:addons`, click **Markdown Lens**, then the **Permissions** tab,
-and allow access to local files. Firefox decides for itself whether to show a local `.md` file or offer to
-download it; if it offers a download, drag the file onto the bundled viewer instead (the welcome tab's **Open a
-sample document**).
+To render files from your own disk, open `about:addons`, click **Markdown Lens**, then the **Permissions and
+data** tab, and turn on **Access local files on your computer**. Firefox decides for itself whether to show a
+local `.md` file or offer to download it; if it offers a download, drag the file onto the bundled viewer instead
+(the welcome tab's **Open a sample document**).
 
 #### 5. Pin it
 Click the puzzle-piece (Extensions) button on the toolbar, then the gear next to **Markdown Lens** → **Pin to
