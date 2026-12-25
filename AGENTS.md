@@ -8,8 +8,10 @@ to reconstruct from the code alone.
 ## Status
 
 Version 1.0.7 (Settings and the welcome page follow Firefox's own local file
-switch) is **built and verified but not yet submitted** to either store. Look
-at the store dashboards for what is live. The Chrome Web Store refuses an
+switch) was **submitted to Firefox Add-ons on 2026-12-25** and was awaiting
+review that day, with 1.0.5 still live. It is built and verified for the Chrome
+Web Store, but that upload is not recorded here. Look at the store dashboards
+for what is live. The Chrome Web Store refuses an
 upload whose version is not higher than the published one, and AMO takes a
 number only once, so every change that ships needs a bump.
 Versions since 1.0.2 are under Sungju Kwon's own name. The repository is
@@ -20,7 +22,7 @@ and `releases/markdown-lens-firefox-1.0.7.zip` (`npm run release:firefox`).
 `releases/` and `test/screenshots/` are both gitignored, so after a fresh clone
 neither exists until you run `npm run release` and `npm test` respectively.
 
-Remaining to submit: push `main`, because the privacy policy the listing points
+To submit a version: push `main`, because the privacy policy the listing points
 at is the file on GitHub, then work through `UPLOAD.md` in the folder
 `npm run store-kit` makes, and `AMO.md` for Firefox.
 Nothing in the code is blocking.

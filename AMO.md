@@ -22,12 +22,18 @@ with Node 26.12 and npm 11.20 on macOS).
 
 **On this site** (listed).
 
+For an update, open
+https://addons.mozilla.org/developers/addon/markdown-lens-viewer/versions/submit/upload-listed
+and check that the page says "On this site" before choosing a file. The form
+can open on "On your own" instead, as it did for 1.0.7 after the agreement
+page, and a self-distributed upload uses up the version number.
+
 ## 2. Upload version
 
 | Field | Value |
 |---|---|
 | File | `releases/markdown-lens-firefox-<version>.zip` |
-| Compatible platforms | **Firefox** only. Untick Firefox for Android: the extension is built around local files and a desktop-width reader |
+| Compatible platforms | Leave as offered. Firefox for Android is ticked and locked, because the manifest declares `gecko_android` (see `scripts/firefox.mjs`); every listed version so far includes it |
 
 Expect no errors. The 21 warnings are explained in the reviewer notes below.
 
@@ -35,6 +41,12 @@ Expect no errors. The 21 warnings are explained in the reviewer notes below.
 
 **Yes.** The package is bundled and minified with esbuild, so AMO needs the
 source. Upload `releases/markdown-lens-<version>-source.zip`.
+
+For 1.0.7 the form skipped this step and went straight to the notes. Opening
+`…/versions/submit/<id>/source` brought it back, but its Continue button then
+submitted the version without the notes. If that happens, choose **Edit
+version** on the last page, add the version notes and the notes to reviewer
+there, and check that Source code shows "View current".
 
 ## 4. Describe add-on
 
