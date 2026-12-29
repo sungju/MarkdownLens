@@ -217,6 +217,26 @@ const chooseLanguage = (code) => ({
   wait: 1200,
 });
 
+/*
+ * Scroll memory across navigations. sessionStorage carries the readings, since
+ * every step replaces the page. The link is noreferrer because that is what a
+ * file:// link looks like to the page it opens: no referrer at all.
+ */
+const settleScroll = (top) => ({
+  expression: `window.scrollTo({ top: ${top}, behavior: 'instant' })`, wait: 700,
+});
+const noteScroll = (name) => ({
+  expression: `sessionStorage.setItem(${JSON.stringify(name)}, location.pathname + ' ' + Math.round(scrollY))`, wait: 50,
+});
+const followLink = (href, parent) => ({
+  expression: `(() => {
+    const link = Object.assign(document.createElement('a'), { href: ${JSON.stringify(href)}, rel: 'noreferrer', textContent: 'next' });
+    document.querySelector(${JSON.stringify(parent)}).append(link);
+    link.click();
+  })()`,
+  wait: 1500,
+});
+
 const PAGES = [
   {
     name: 'content-script',
@@ -611,6 +631,40 @@ const PAGES = [
       ['frames the copied table itself', r.tableBoxed && r.tableAttr === '1'],
       ['puts the page back after the copy',
         !r.copying && !r.liveAttr && r.liveLastRight === '0px' && r.liveWrap === '1px'],
+    ],
+  },
+  {
+    name: 'scroll-memory',
+    url: ({ fixture }) => `${fixture}/fixture.md`,
+    settle: 2500,
+    actions: [
+      settleScroll(900),
+      followLink('posting.md', '.mdl-content'),
+      followLink('fixture.md', '.mdl-content'),
+      noteScroll('linked'),
+      settleScroll(700),
+      { expression: `location.reload()`, wait: 1500 },
+      noteScroll('reloaded'),
+      { expression: `history.back()`, wait: 1500 },
+      { expression: `history.forward()`, wait: 1500 },
+      noteScroll('returned'),
+      // Outside the article, so nothing sees the click: to the document this
+      // is the same as being opened from a bookmark.
+      followLink('posting.md', '.mdl-content'),
+      followLink('fixture.md', 'body'),
+      noteScroll('reopened'),
+      // No click to see either, but the referrer says a page led here.
+      { expression: `location.href = 'posting.md'`, wait: 1500 },
+      { expression: `location.href = 'fixture.md'`, wait: 1500 },
+      noteScroll('referred'),
+    ],
+    probe: () => ({ ...sessionStorage }),
+    expect: (r) => [
+      ['a link opens an already read document at the top', r.linked === '/fixture.md 0'],
+      ['so does a link from a page the viewer does not run on', r.referred === '/fixture.md 0'],
+      ['reloading keeps the place', r.reloaded === '/fixture.md 700'],
+      ['Back and Forward keep the place', r.returned === '/fixture.md 700'],
+      ['reopening a document keeps the place', r.reopened === '/fixture.md 700'],
     ],
   },
   {

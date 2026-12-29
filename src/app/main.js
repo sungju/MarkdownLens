@@ -82,6 +82,7 @@ export async function boot(context) {
   await renderDocument();
 
   restoreScroll();
+  forgetScrollOnFollow(state.shell.article);
   installKeyboardShortcuts();
   installMessageBridge();
   installCopyStyling(state.shell.article);
@@ -383,8 +384,35 @@ async function reloadFromDisk() {
 
 /* --------------------------------------------------------------- scroll */
 
-function scrollKey() {
-  return `scroll:${state.url.split('#')[0]}`;
+function scrollKey(url = state.url) {
+  return `scroll:${url.split('#')[0]}`;
+}
+
+/**
+ * Following a link starts the next document at the top, as it does everywhere
+ * else on the web; the remembered place is for reloading, going back and
+ * reopening. The document a link opens cannot always tell that it was linked
+ * to, because file:// pages send no referrer, so the place is dropped here, by
+ * the page being left. `auxclick` is the middle button, opening a new tab.
+ */
+function forgetScrollOnFollow(article) {
+  const forget = (event) => {
+    if (event.type === 'auxclick' && event.button !== 1) return;
+    const link = event.target.closest?.('a[href]');
+    if (!link) return;
+    // A jump within this document is not a visit to a new one.
+    if (link.hash && scrollKey(link.href) === scrollKey()) return;
+    guard(() => chrome.storage.session.remove(scrollKey(link.href)));
+  };
+  article.addEventListener('click', forget);
+  article.addEventListener('auxclick', forget);
+}
+
+/** A page that is not ours, an HTML index say, linked here and said so. */
+function arrivedByLink() {
+  const [entry] = performance.getEntriesByType('navigation');
+  // A reload or a step through history keeps the original referrer.
+  return entry?.type === 'navigate' && document.referrer !== '';
 }
 
 function scrollToHash() {
@@ -399,7 +427,7 @@ async function restoreScroll() {
   if (!state.settings.rememberScroll) return;
   try {
     const stored = await chrome.storage.session.get(scrollKey());
-    const top = stored[scrollKey()];
+    const top = arrivedByLink() ? 0 : stored[scrollKey()];
     if (typeof top === 'number' && top > 0) window.scrollTo({ top });
   } catch { /* session storage unavailable */ }
 

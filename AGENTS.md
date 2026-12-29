@@ -41,7 +41,7 @@ Nothing in the code is blocking.
 
 ## Testing discipline
 
-`npm test` is the whole suite: 222 checks across 33 lanes. Four run in
+`npm test` is the whole suite: 227 checks across 34 lanes. Four run in
 Node before Chrome starts (`store-readiness`, `live-reload-scope`,
 `orphaned-context`, `file-access`); the rest drive a headless Chrome over the DevTools protocol.
 

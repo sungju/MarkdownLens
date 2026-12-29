@@ -50,7 +50,8 @@ tracking, and nothing sent anywhere.
   diagrams along with the text, and the level is remembered.
 - Adjustable body and code font, text size, line height, content width and
   paragraph spacing, plus a custom CSS escape hatch.
-- Scroll position is remembered per document; print stylesheet included.
+- Scroll position is remembered per document when you reload, go back or reopen
+  it, while a link opens at the top; print stylesheet included.
 
 **Keyboard shortcuts**
 
