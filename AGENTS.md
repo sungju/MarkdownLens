@@ -7,12 +7,11 @@ to reconstruct from the code alone.
 
 ## Status
 
-Version 1.0.8 (links open the next document at the top) is **built and verified
-but not yet submitted** to either store. 1.0.7 was submitted to both Firefox
-Add-ons and the Chrome Web Store on 2026-12-25. Look at the store dashboards
-for what is live now. The Chrome Web Store refuses an upload whose
-version is not higher than the published one, and AMO takes a
-number only once, so every change that ships needs a bump.
+Version 1.0.8 (links open the next document at the top) was **submitted to both
+Firefox Add-ons and the Chrome Web Store on 2026-12-30**, with 1.0.7 live on
+Firefox that day. Look at the store dashboards for what is live now. The Chrome
+Web Store refuses an upload whose version is not higher than the published one,
+and AMO takes a number only once, so every change that ships needs a bump.
 Versions since 1.0.2 are under Sungju Kwon's own name. The repository is
 <https://github.com/sungju/MarkdownLens>.
 

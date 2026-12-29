@@ -42,9 +42,9 @@ Expect no errors. The 21 warnings are explained in the reviewer notes below.
 **Yes.** The package is bundled and minified with esbuild, so AMO needs the
 source. Upload `releases/markdown-lens-<version>-source.zip`.
 
-For 1.0.7 the form skipped this step and went straight to the notes. Opening
-`…/versions/submit/<id>/source` brought it back, but its Continue button then
-submitted the version without the notes. If that happens, choose **Edit
+For 1.0.7 and 1.0.8 the form skipped this step and went straight to the notes.
+Opening `…/versions/submit/<id>/source` brought it back, but its Continue button
+then submitted the version without the notes. If that happens, choose **Edit
 version** on the last page, add the version notes and the notes to reviewer
 there, and check that Source code shows "View current".
 
