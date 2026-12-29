@@ -7,17 +7,17 @@ to reconstruct from the code alone.
 
 ## Status
 
-Version 1.0.7 (Settings and the welcome page follow Firefox's own local file
-switch) was **submitted to both Firefox Add-ons and the Chrome Web Store on
-2026-12-25**, with 1.0.5 still live on both that day. Look at the store
-dashboards for what is live now. The Chrome Web Store refuses an upload whose
+Version 1.0.8 (links open the next document at the top) is **built and verified
+but not yet submitted** to either store. 1.0.7 was submitted to both Firefox
+Add-ons and the Chrome Web Store on 2026-12-25. Look at the store dashboards
+for what is live now. The Chrome Web Store refuses an upload whose
 version is not higher than the published one, and AMO takes a
 number only once, so every change that ships needs a bump.
 Versions since 1.0.2 are under Sungju Kwon's own name. The repository is
 <https://github.com/sungju/MarkdownLens>.
 
-The upload packages are `releases/markdown-lens-1.0.7.zip` (`npm run release`)
-and `releases/markdown-lens-firefox-1.0.7.zip` (`npm run release:firefox`).
+The upload packages are `releases/markdown-lens-1.0.8.zip` (`npm run release`)
+and `releases/markdown-lens-firefox-1.0.8.zip` (`npm run release:firefox`).
 `releases/` and `test/screenshots/` are both gitignored, so after a fresh clone
 neither exists until you run `npm run release` and `npm test` respectively.
 
